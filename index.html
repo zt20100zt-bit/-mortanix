@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mortanix — калькулятор стратегии</title>
+<link id="fav" rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#0b0e14;--panel:#131823;--line:#283244;--text:#e9edf5;--muted:#96a1b4;--gold:#d8b46a;--gold2:#f0d79c;--green:#45c49a;--red:#f07178}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -20%,#263044 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:26px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:800;letter-spacing:.08em}.brand span{color:var(--gold)}.tag{color:var(--muted);font-size:12px}
+.userbar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.syncdot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.hero{padding:10px 0 24px}.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:.15em;font-size:11px;font-weight:700}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:10px 0 12px;letter-spacing:-.03em}h2{font-size:20px;margin:0 0 6px}p{margin:0;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin:12px 0 20px;flex-wrap:wrap}.tab{background:#111722;border:1px solid var(--line);color:var(--muted);padding:10px 16px;border-radius:12px;cursor:pointer;font-weight:600}.tab.active{background:var(--gold);color:#17130b;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}.card{background:linear-gradient(145deg,var(--panel),#11151d);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 36px #0002;min-width:0}.cardhead{display:flex;align-items:center;gap:10px;margin-bottom:18px}.num{width:30px;height:30px;border-radius:9px;background:#282b32;color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}.field input{width:100%;background:#0c1119;border:1px solid #2a3445;color:var(--text);border-radius:10px;padding:12px;font-size:15px;outline:none}.field input:focus{border-color:var(--gold)}
+.dep-meter{width:100%;background:#0c1119;border:1px solid #2a3445;border-radius:10px;padding:9px 12px;min-height:45px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.dep-meter.warn{border-color:rgba(240,113,120,.55);background:rgba(240,113,120,.08)}
+.dep-meter-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
+.dep-meter-pct{font-weight:800;font-size:14px;color:var(--green)}
+.dep-meter.warn .dep-meter-pct{color:var(--red)}
+.dep-meter-info{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dep-meter.warn .dep-meter-info{color:var(--red)}
+.dep-meter-track{height:6px;background:#222b38;border-radius:99px;overflow:hidden;width:100%}
+.dep-meter-fill{height:100%;background:var(--green);width:0%;border-radius:99px;transition:width .2s,background .2s}
+.dep-meter.warn .dep-meter-fill{background:var(--red)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:14px}.primary{background:var(--gold);color:#17130b}.secondary{background:#202938;color:var(--text);border:1px solid var(--line)}
+.days-left-box{background:#0c1119;border:1px solid #2a3445;border-radius:11px;padding:10px 14px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:auto}.days-left-box strong{color:var(--gold2);font-size:15px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:15px;background:#0d121a;border:1px solid #242d3b;border-radius:13px;min-width:0;overflow:hidden}.stat .label{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat strong.gold{color:var(--gold2)}.stat strong.green{color:var(--green)}.riskbar{height:8px;background:#273140;border-radius:20px;margin:14px 0 6px;overflow:hidden}.riskbar span{display:block;height:100%;background:var(--green);width:0%;transition:.3s}.risknote{font-size:12px;color:var(--muted)}
+.full{grid-column:1/-1}.tablewrap{overflow:auto;margin-top:12px;max-height:1450px}table{width:100%;border-collapse:collapse;min-width:740px;table-layout:fixed}th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #252e3b;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}th{font-size:11px;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel);z-index:2}th:first-child,td:first-child{text-align:left}td{font-size:13px}tbody tr:hover{background:#ffffff06}
+tr.over-row{background:rgba(240,113,120,.14)!important}tr.over-row td{color:var(--red)!important;border-bottom-color:rgba(240,113,120,.35)}
+.badge-over{font-size:11px;background:rgba(240,113,120,.2);color:var(--red);padding:2px 6px;border-radius:6px;margin-left:6px;font-weight:600}
+.day-date{color:var(--muted);font-size:12px;font-weight:400;margin-left:4px}
+.fact-box{display:inline-flex;align-items:center;width:104px;background:#0c1119;border:1px solid #2a3445;border-radius:8px;overflow:hidden;vertical-align:middle}.fact-box:focus-within{border-color:var(--gold)}
+.fact-inp{width:100%;background:transparent;border:0;color:var(--text);padding:7px 8px 7px 6px;text-align:right;font-size:13px;outline:none;-moz-appearance:textfield}.fact-inp::-webkit-outer-spin-button,.fact-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.spin-col{display:flex;flex-direction:column;border-left:1px solid #2a3445;background:#161e2b;flex-shrink:0}.spin-btn{border:0;background:transparent;color:#cbd5e1;font-size:8px;line-height:1;padding:3px 7px;cursor:pointer}.spin-btn:hover{background:#263347;color:var(--gold)}
+.planprogress{margin:14px 0 8px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.daycheck{accent-color:var(--green);transform:scale(1.25);cursor:pointer}
+tr.completed-row{background:rgba(69,196,154,.13)!important}tr.completed-row td{border-bottom-color:rgba(69,196,154,.35)}tr.completed-row td:first-child{color:var(--green);font-weight:700}
+.pos{color:var(--green)}.neg{color:var(--red)}
+footer{text-align:center;color:#647083;font-size:12px;margin-top:30px}.hidden{display:none!important}
+.auth-overlay{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#1f293b 0,#0b0e14 65%);display:grid;place-items:center;z-index:999;padding:18px}
+.auth-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:32px 26px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px #0008}
+.google-btn{width:100%;margin-top:20px;padding:13px 16px;border-radius:12px;border:0;background:#fff;color:#111;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.google-btn:hover{background:#f1f5f9}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.fields,.stats3{grid-template-columns:1fr 1fr}.wrap{padding:18px 13px}.top{margin-bottom:16px}.card{padding:16px}.days-left-box{margin-left:0}}
+@media(max-width:460px){.fields,.stats3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="authScreen" class="auth-overlay">
+  <div class="auth-card">
+    <div class="brand" style="margin-bottom:8px">MORTANI<span>X</span></div>
+    <h2 style="margin-bottom:8px">Личный торговый план</h2>
+    <p style="font-size:13px">Войдите через Google, чтобы ваши галочки, суммы и расчёты сохранялись в облаке и не пропадали после очистки браузера.</p>
+    <button id="btnGoogle" class="google-btn">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Войти через Google
+    </button>
+    <p id="authStatus" style="margin-top:12px;font-size:12px;color:var(--gold)"></p>
+  </div>
+</div>
+
+<div id="appWrap" class="wrap hidden">
+  <header class="top">
+    <div><div class="brand">MORTANI<span>X</span></div><div class="tag">Калькулятор · Планирование · Контроль</div></div>
+    <div class="userbar">
+      <span class="syncdot" id="syncDot"></span>
+      <span id="syncText">Синхронизировано</span>
+      <span>·</span>
+      <span id="userEmail"></span>
+      <button id="btnLogout" class="secondary" style="padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px">Выйти</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Инструмент планирования</div>
+    <h1>Торговый план —<br>цифры под контролем</h1>
+    <p>Расчёт ступеней, рисков и цели роста капитала. Все отметки автоматически сохраняются в облако.</p>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="ladder">Ступени и риск</button>
+    <button class="tab" data-tab="growth">План роста</button>
+  </div>
+
+  <section id="ladder" class="grid">
+    <div class="card full">
+      <div class="cardhead"><div class="num">01</div><div><h2>Параметры ступеней</h2><p>Укажи депозит и множитель — первая сделка подберётся автоматически</p></div></div>
+      <div class="fields">
+        <div class="field"><label>Первая сделка ($)</label><input id="base" type="number" value="5" min="0" step=".01"></div>
+        <div class="field"><label>Доходность (%)</label><input id="payout" type="number" value="85" min="0" step=".1"></div>
+        <div class="field"><label>Множитель ставки</label><input id="mult" type="number" value="2" min="1" step=".01"></div>
+        <div class="field"><label>Количество ступеней</label><input id="steps" type="number" value="5" min="1" max="100"></div>
+        <div class="field"><label>Депозит ($)</label><input id="deposit" type="number" value="500" min="0" step=".01"></div>
+        <div class="field">
+          <label>Загрузка депозита (лимит 100%)</label>
+          <div id="depMeter" class="dep-meter">
+            <div class="dep-meter-top">
+              <span id="depPct" class="dep-meter-pct">0%</span>
+              <span id="depStatus" class="dep-meter-info">Хватает на все ступени</span>
+            </div>
+            <div class="dep-meter-track"><div id="depFill" class="dep-meter-fill"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn primary" id="calcL">Разбить депозит</button><button class="btn secondary" id="pdfL">Печать / PDF</button></div>
+    </div>
+
+    <div class="card full">
+      <div class="cardhead"><div class="num">02</div><div><h2>Таблица ступеней</h2><p>Расчёт каждой суммы и потенциального результата</p></div></div>
+      <div class="tablewrap"><table><thead><tr><th style="width:24%">Ступень</th><th style="width:19%">Ставка</th><th style="width:19%">Сумма ставок</th><th style="width:19%">Потенц. выплата</th><th style="width:19%">Потенц. результат*</th></tr></thead><tbody id="ladderRows"></tbody></table></div>
+    </div>
+  </section>
+  <section id="growth" class="grid hidden">
+    <div class="card">
+      <div class="cardhead"><div class="num">05</div><div><h2>Цель роста депозита</h2><p>Укажи цель и срок — процент в день рассчитается сам</p></div></div>
+      <div class="fields">
+        <div class="field"><label>Текущий депозит ($)</label><input id="gStart" type="number" value="100" min="0" step=".01"></div>
+        <div class="field"><label>Рост в день (%)</label><input id="gRate" type="number" value="3" min="0" step=".01"></div>
+        <div class="field"><label>Период (дней)</label><input id="gDays" type="number" value="30" min="1" max="365"></div>
+        <div class="field"><label>Целевой депозит ($)</label><input id="gTarget" type="number" value="242.73" min="0" step=".01"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="calcG">Построить план</button>
+        <button class="btn secondary" id="resetChecks">Сбросить отметки</button>
+        <div class="days-left-box"><span>Осталось дней:</span><strong id="gDaysLeft">30</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead"><div class="num">06</div><div><h2>Итоги плана</h2><p>Реальный капитал с учётом выполненных дней</p></div></div>
+      <div class="stats3">
+        <div class="stat"><div class="label">Рост в день</div><strong id="gDailyPct">3.00%</strong></div>
+        <div class="stat"><div class="label">Текущий капитал</div><strong class="green" id="gActualCap">100,00 $</strong></div>
+        <div class="stat"><div class="label">Выполнено</div><strong id="gDoneCount">0 / 30</strong></div>
+      </div>
+      <div class="planprogress"><span>Прогресс по дням</span><span id="gProgPct">0%</span></div>
+      <div class="riskbar"><span id="gBar"></span></div>
+      <div class="risknote">Впиши сумму в «Факт ($)» и поставь галочку — она сразу прибавится к текущему капиталу.</div>
+    </div>
+
+    <div class="card full">
+      <div class="cardhead"><div class="num">07</div><div><h2>План по дням</h2><p>Отмечай выполнение целей каждый день</p></div></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th style="width:19%">День и дата</th><th style="width:14%">Депозит старт</th><th style="width:13%">Цель на день</th><th style="width:14%">Депозит итог</th><th style="width:14%">Факт ($)</th><th style="width:13%">Разница</th><th style="width:13%;text-align:center">Выполнено</th></tr></thead>
+          <tbody id="growthRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>Mortanix · Облачная синхронизация активна</footer>
+</div>
+<script type="module">
+const cFav = document.createElement('canvas');
+cFav.width = 64; cFav.height = 64;
+const xFav = cFav.getContext('2d');
+xFav.fillStyle = '#181818'; xFav.beginPath(); xFav.roundRect(0,0,64,64,14); xFav.fill();
+xFav.fillStyle = '#050505';
+xFav.beginPath(); xFav.ellipse(32,38,17,20,0,0,Math.PI*2); xFav.fill();
+xFav.beginPath(); xFav.arc(32,17,11,0,Math.PI*2); xFav.fill();
+xFav.beginPath(); xFav.ellipse(14,36,5,11,0.3,0,Math.PI*2); xFav.fill();
+xFav.beginPath(); xFav.ellipse(50,36,5,11,-0.3,0,Math.PI*2); xFav.fill();
+xFav.fillStyle = '#ffffff';
+xFav.beginPath(); xFav.ellipse(32,40,11,15,0,0,Math.PI*2); xFav.fill();
+xFav.beginPath(); xFav.ellipse(28,15,2.5,3.5,0,0,Math.PI*2); xFav.fill();
+xFav.beginPath(); xFav.ellipse(36,15,2.5,3.5,0,0,Math.PI*2); xFav.fill();
+xFav.fillStyle = '#000000';
+xFav.beginPath(); xFav.arc(28.5,15.5,1.3,0,Math.PI*2); xFav.fill();
+xFav.beginPath(); xFav.arc(35.5,15.5,1.3,0,Math.PI*2); xFav.fill();
+xFav.fillStyle = '#e5a922';
+xFav.beginPath(); xFav.moveTo(25,20); xFav.quadraticCurveTo(32,17,39,20); xFav.quadraticCurveTo(32,27,25,20); xFav.fill();
+xFav.beginPath(); xFav.ellipse(19,54,8,5,-0.25,0,Math.PI*2); xFav.fill();
+xFav.beginPath(); xFav.ellipse(45,54,8,5,0.25,0,Math.PI*2); xFav.fill();
+document.getElementById('fav').href = cFav.toDataURL('image/png');
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+}
+
+const host = ['www', 'gstatic', 'com'].join('.');
+const ver = ['firebasejs', '10.8.0'].join('/');
+const baseUrl = 'https://' + host + '/' + ver + '/';
+
+const { initializeApp } = await import(baseUrl + 'firebase-app.js');
+const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(baseUrl + 'firebase-auth.js');
+const { getFirestore, doc, getDoc, setDoc } = await import(baseUrl + 'firebase-firestore.js');
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDQ6yQbFdJZDKfaFNHsMsBpEBHdwFV-LN0",
+  authDomain: ["mortanix-26949", "firebaseapp", "com"].join("."),
+  projectId: "mortanix-26949",
+  storageBucket: ["mortanix-26949", "firebasestorage", "app"].join("."),
+  messagingSenderId: "1088353967146",
+  appId: "1:1088353967146:web:1d9cbfae1559cca1cc3753"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+let currentUser = null, saveTimer = null;
+const todayISO = () => new Date().toISOString().slice(0, 10);
+let state = {
+  ladder: { base: 5, payout: 85, mult: 2, steps: 5, deposit: 500 },
+  growth: { start: 100, rate: 3, days: 30, target: 242.73, startDate: todayISO(), records: {} }
+};
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+function formatDayDate(baseStr, offset) {
+  const parts = (baseStr || todayISO()).split('-');
+  const dt = new Date(+parts[0], +parts[1] - 1, +parts[2] + offset);
+  const dd = String(dt.getDate()).padStart(2, '0');
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const yyyy = dt.getFullYear();
+  return `${dd}.${mm}.${yyyy}`;
+}
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('ladder').classList.toggle('hidden', btn.dataset.tab !== 'ladder');
+    $('growth').classList.toggle('hidden', btn.dataset.tab !== 'growth');
+    if (btn.dataset.tab === 'growth') renderGrowth(); else renderLadder();
+  };
+});
+
+function scheduleSave() {
+  if (!currentUser) return;
+  $('syncDot').style.background = '#d8b46a';
+  $('syncText').textContent = 'Сохранение...';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await setDoc(doc(db, 'users', currentUser.uid), state);
+      $('syncDot').style.background = '#45c49a';
+      $('syncText').textContent = 'Сохранено в облако';
+    } catch (e) {
+      $('syncDot').style.background = '#f07178';
+      $('syncText').textContent = 'Ошибка сохранения';
+    }
+  }, 400);
+}
+
+function splitDepositToBase() {
+  const dep = +$('deposit').value || 0;
+  const mult = +$('mult').value || 1;
+  const steps = Math.min(100, Math.max(1, +$('steps').value || 1));
+  if (dep > 0) {
+    let factor = 0, p = 1;
+    for (let i = 0; i < steps; i++) { factor += p; p *= mult; }
+    const idealBase = Math.floor((dep / factor) * 100) / 100;
+    $('base').value = idealBase > 0 ? idealBase.toFixed(2) : '0.01';
+  }
+  renderLadder();
+  scheduleSave();
+}
+
+function renderLadder() {
+  const base = +$('base').value || 0, payout = (+$('payout').value || 0) / 100;
+  const mult = +$('mult').value || 1, steps = Math.min(100, Math.max(1, +$('steps').value || 1));
+  const dep = +$('deposit').value || 0;
+  state.ladder = { base, payout: payout * 100, mult, steps, deposit: dep };
+  let html = '', sum = 0, bet = base, covered = 0;
+  for (let i = 1; i <= steps; i++) {
+    sum += bet;
+    const win = bet * (1 + payout), net = win - sum;
+    const over = dep > 0 && sum > dep + 0.001;
+    if (!over) covered = i;
+    html += `<tr class="${over ? 'over-row' : ''}"><td>Ступень ${i}${over ? '<span class="badge-over">Не хватает депозита</span>' : ''}</td><td>${fmt(bet)}</td><td>${fmt(sum)}</td><td>${fmt(win)}</td><td class="${over ? '' : (net >= 0 ? 'pos' : 'neg')}">${net >= 0 ? '+' : ''}${fmt(net)}</td></tr>`;
+    bet *= mult;
+  }
+  $('ladderRows').innerHTML = html;
+
+  const meter = $('depMeter');
+  const pctEl = $('depPct');
+  const st = $('depStatus');
+  const fill = $('depFill');
+
+  if (dep <= 0) {
+    meter.className = 'dep-meter';
+    pctEl.textContent = '0%';
+    fill.style.width = '0%';
+    st.textContent = `Сумма ${steps} ступ.: ${fmt(sum)}`;
+  } else {
+    const pct = (sum / dep) * 100;
+    const isOver = sum > dep + 0.001;
+    meter.className = isOver ? 'dep-meter warn' : 'dep-meter';
+    pctEl.textContent = pct.toFixed(1) + '%';
+    fill.style.width = Math.min(100, pct) + '%';
+    if (isOver) {
+      st.textContent = `Перебор! Нужно ${fmt(sum)} (хватает на ${covered} из ${steps})`;
+    } else {
+      st.textContent = `В рамках 100% · ${fmt(sum)} из ${fmt(dep)}`;
+    }
+  }
+}
+
+$('deposit').addEventListener('input', splitDepositToBase);
+$('mult').addEventListener('input', splitDepositToBase);
+$('steps').addEventListener('input', splitDepositToBase);
+$('base').addEventListener('input', () => { renderLadder(); scheduleSave(); });
+$('payout').addEventListener('input', () => { renderLadder(); scheduleSave(); });
+function calcRateFromTarget() {
+  const start = +$('gStart').value || 0;
+  const target = +$('gTarget').value || 0;
+  const days = Math.min(365, Math.max(1, +$('gDays').value || 1));
+  if (start > 0 && target > start) {
+    const rate = (Math.pow(target / start, 1 / days) - 1) * 100;
+    $('gRate').value = rate.toFixed(2);
+  }
+  renderGrowth();
+  scheduleSave();
+}
+
+function calcTargetFromRate() {
+  const start = +$('gStart').value || 0;
+  const rate = +$('gRate').value || 0;
+  const days = Math.min(365, Math.max(1, +$('gDays').value || 1));
+  if (start > 0) {
+    const target = start * Math.pow(1 + rate / 100, days);
+    $('gTarget').value = target.toFixed(2);
+  }
+  renderGrowth();
+  scheduleSave();
+}
+
+function updateGrowthSummary() {
+  const start = +$('gStart').value || 0, rate = +$('gRate').value || 0;
+  const days = Math.min(365, Math.max(1, +$('gDays').value || 1));
+  let actualCapital = start, doneCount = 0;
+  for (let d = 1; d <= days; d++) {
+    const rec = state.growth.records[d];
+    if (rec && rec.done) { doneCount++; actualCapital += (parseFloat(rec.fact) || 0); }
+  }
+  $('gDailyPct').textContent = rate.toFixed(2) + '%';
+  $('gActualCap').textContent = fmt(actualCapital);
+  $('gDoneCount').textContent = `${doneCount} / ${days}`;
+  $('gDaysLeft').textContent = Math.max(0, days - doneCount);
+  const prog = Math.round((doneCount / days) * 100);
+  $('gProgPct').textContent = prog + '%'; $('gBar').style.width = prog + '%';
+}
+
+function handleFactChange(inp) {
+  const day = inp.dataset.day;
+  if (!state.growth.records[day]) state.growth.records[day] = { fact: '', done: false };
+  state.growth.records[day].fact = inp.value;
+  const tr = inp.closest('tr'), targetNum = parseFloat(tr.dataset.target) || 0, val = inp.value;
+  tr.querySelector('.diff-cell').innerHTML = val === '' ? '—' : `<span class="${(parseFloat(val) - targetNum) >= 0 ? 'pos' : 'neg'}">${(parseFloat(val) - targetNum) >= 0 ? '+' : ''}${fmt(parseFloat(val) - targetNum)}</span>`;
+  updateGrowthSummary(); scheduleSave();
+}
+
+function renderGrowth() {
+  const start = +$('gStart').value || 0, rate = +$('gRate').value || 0;
+  const days = Math.min(365, Math.max(1, +$('gDays').value || 1));
+  const targetGoal = +$('gTarget').value || 0;
+  if (!state.growth.startDate) state.growth.startDate = todayISO();
+  state.growth.start = start; state.growth.rate = rate; state.growth.days = days; state.growth.target = targetGoal;
+  let html = '', cur = start;
+  for (let d = 1; d <= days; d++) {
+    const target = cur * (rate / 100), end = cur + target;
+    const rec = state.growth.records[d] || { fact: '', done: false };
+    const factVal = rec.fact !== '' && rec.fact !== undefined ? rec.fact : '';
+    const diff = factVal !== '' ? (parseFloat(factVal) - target) : null;
+    const diffHtml = diff === null ? '—' : `<span class="${diff >= 0 ? 'pos' : 'neg'}">${diff >= 0 ? '+' : ''}${fmt(diff)}</span>`;
+    const dateLabel = formatDayDate(state.growth.startDate, d - 1);
+    html += `<tr class="${rec.done ? 'completed-row' : ''}" data-target="${target}"><td>День ${d} <span class="day-date">· ${dateLabel}</span></td><td>${fmt(cur)}</td><td>${fmt(target)}</td><td>${fmt(end)}</td><td><div class="fact-box"><input type="number" step="1" class="fact-inp" data-day="${d}" placeholder="0.00" value="${factVal}"><div class="spin-col"><button type="button" class="spin-btn" data-dir="1">▲</button><button type="button" class="spin-btn" data-dir="-1">▼</button></div></div></td><td class="diff-cell">${diffHtml}</td><td style="text-align:center"><input type="checkbox" class="daycheck" data-day="${d}" ${rec.done ? 'checked' : ''}></td></tr>`;
+    cur = end;
+  }
+  $('growthRows').innerHTML = html; updateGrowthSummary();
+  document.querySelectorAll('.fact-inp').forEach(inp => {
+    inp.addEventListener('focus', e => {
+      if (parseFloat(e.target.value) === 0) {
+        e.target.value = '';
+        handleFactChange(e.target);
+      }
+    });
+    inp.addEventListener('input', e => handleFactChange(e.target));
+  });
+  document.querySelectorAll('.spin-btn').forEach(btn => btn.addEventListener('click', e => {
+    const inp = e.target.closest('.fact-box').querySelector('.fact-inp');
+    const dir = parseInt(e.target.dataset.dir, 10);
+    const curVal = parseFloat(inp.value) || 0;
+    inp.value = Math.round((curVal + dir) * 100) / 100;
+    handleFactChange(inp);
+  }));
+  document.querySelectorAll('.daycheck').forEach(chk => chk.addEventListener('change', e => {
+    const day = e.target.dataset.day;
+    if (!state.growth.records[day]) state.growth.records[day] = { fact: '', done: false };
+    state.growth.records[day].done = e.target.checked;
+    e.target.closest('tr').classList.toggle('completed-row', e.target.checked);
+    updateGrowthSummary(); scheduleSave();
+  }));
+}
+
+$('gTarget').addEventListener('input', calcRateFromTarget);
+$('gDays').addEventListener('input', calcRateFromTarget);
+$('gStart').addEventListener('input', calcRateFromTarget);
+$('gRate').addEventListener('input', calcTargetFromRate);
+
+$('calcL').onclick = () => splitDepositToBase();
+$('pdfL').onclick = () => window.print();
+$('calcG').onclick = () => { state.growth.startDate = todayISO(); renderGrowth(); scheduleSave(); };
+$('resetChecks').onclick = () => { if (confirm('Очистить все галочки и введённые суммы?')) { state.growth.records = {}; state.growth.startDate = todayISO(); renderGrowth(); scheduleSave(); } };
+$('btnGoogle').onclick = async () => {
+  $('authStatus').textContent = 'Открываем окно Google...';
+  try { await signInWithPopup(auth, provider); }
+  catch (err) { $('authStatus').textContent = 'Ошибка: ' + err.message; }
+};
+$('btnLogout').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    currentUser = user; $('userEmail').textContent = user.email;
+    $('authScreen').classList.add('hidden'); $('appWrap').classList.remove('hidden'); $('syncText').textContent = 'Загрузка данных...';
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (snap.exists()) { const s = snap.data(); if (s.ladder) state.ladder = { ...state.ladder, ...s.ladder }; if (s.growth) state.growth = { ...state.growth, ...s.growth }; }
+      if (!state.growth.startDate) state.growth.startDate = todayISO();
+      $('base').value = state.ladder.base; $('payout').value = state.ladder.payout; $('mult').value = state.ladder.mult; $('steps').value = state.ladder.steps; $('deposit').value = state.ladder.deposit;
+      $('gStart').value = state.growth.start; $('gRate').value = state.growth.rate; $('gDays').value = state.growth.days;
+      $('gTarget').value = state.growth.target || (state.growth.start * Math.pow(1 + state.growth.rate / 100, state.growth.days)).toFixed(2);
+      renderLadder(); renderGrowth(); $('syncText').textContent = 'Синхронизировано';
+    } catch (e) { $('syncDot').style.background = '#f07178'; $('syncText').textContent = 'Ошибка доступа к базе'; renderLadder(); renderGrowth(); }
+  } else { currentUser = null; $('authScreen').classList.remove('hidden'); $('appWrap').classList.add('hidden'); $('authStatus').textContent = ''; }
+});
+</script>
+</body>
+</html>
