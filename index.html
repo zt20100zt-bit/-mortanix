@@ -304,7 +304,7 @@ function renderLadder() {
 
 $('deposit').addEventListener('input', splitDepositToBase);
 $('mult').addEventListener('input', splitDepositToBase);
-$('steps').addEventListener('input', splitDepositToBase);
+$('steps').addEventListener('input', () => { renderLadder(); scheduleSave(); });
 $('base').addEventListener('input', () => { renderLadder(); scheduleSave(); });
 $('payout').addEventListener('input', () => { renderLadder(); scheduleSave(); });
 function calcRateFromTarget() {
